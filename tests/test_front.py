@@ -19,6 +19,8 @@ def test_se_sirven_los_archivos_del_frontend():
         "/front/controlador/controlador.js",
         "/front/controlador/dinero.js",
         "/front/com/clienteApi.js",
+        "/front/gui/fuentes/bricolage-grotesque.woff2",
+        "/front/gui/fuentes/geist.woff2",
     ]:
         assert cliente.get(ruta).status_code == 200, ruta
 

@@ -6,6 +6,8 @@ const $ = (id) => document.getElementById(id);
 const PANTALLAS = ["login", "registro", "grupos", "grupo", "cuenta", "admin"];
 const PANTALLAS_DE_ACCESO = ["login", "registro"];
 const ZONAS_DE_MENSAJE = ["login", "registro", "grupos", "grupo", "gasto", "cuenta", "admin"];
+// En estas zonas un aviso de "hecho" sale como toast; en las de acceso se queda escrito en la pantalla
+const ZONAS_CON_TOAST = ["grupos", "grupo", "gasto", "cuenta", "admin"];
 const LISTAS_PRIVADAS = [
   "lista-grupos", "lista-gastos", "lista-saldos", "lista-transferencias",
   "lista-liquidaciones", "lista-miembros", "lista-invitaciones", "lista-actividad",
@@ -31,15 +33,124 @@ function el(etiqueta, clase, texto) {
   return elemento;
 }
 
+// Cada persona tiene siempre el mismo color, que sale de su id
+const tonoDe = (id) => String((id * 67) % 360);
+
 function avatar(usuario, clase = "") {
   const a = el("span", `avatar ${clase}`.trim(), (usuario.email[0] || "?").toUpperCase());
-  a.style.setProperty("--tono", String((usuario.id * 67) % 360));
+  a.style.setProperty("--tono", tonoDe(usuario.id));
   a.setAttribute("aria-hidden", "true");
   return a;
 }
 
+function pintarAvatar(elemento, usuario) {
+  elemento.textContent = (usuario.email[0] || "?").toUpperCase();
+  elemento.style.setProperty("--tono", tonoDe(usuario.id));
+}
+
+// ---------- movimiento ----------
+// Quien tiene activado "reducir movimiento" en su sistema recibe los cambios sin animar
+const reducirMovimiento = () =>
+  window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+const hayAnimacion = () => typeof requestAnimationFrame === "function" && !reducirMovimiento();
+
+// Espera a que el navegador haya pintado el estado de partida, para que la transición se vea
+function siguienteFrame(accion) {
+  if (typeof requestAnimationFrame !== "function") {
+    accion();
+    return;
+  }
+  requestAnimationFrame(() => requestAnimationFrame(accion));
+}
+
+// Cuenta desde el valor que había hasta el nuevo, en vez de cambiar de golpe
+const contadores = new WeakMap();
+
+function animarEuros(elemento, destino) {
+  const enCurso = contadores.get(elemento);
+  if (enCurso !== undefined) cancelAnimationFrame(enCurso);
+  const origen = Number(elemento.dataset.centimos ?? 0);
+  elemento.dataset.centimos = String(destino);
+  if (!hayAnimacion() || origen === destino) {
+    elemento.textContent = euros(destino);
+    return;
+  }
+  const inicio = performance.now();
+  const duracion = 800;
+  const paso = (ahora) => {
+    const avance = Math.min(1, (ahora - inicio) / duracion);
+    const suave = 1 - Math.pow(1 - avance, 4);
+    elemento.textContent = euros(Math.round(origen + (destino - origen) * suave));
+    if (avance < 1) contadores.set(elemento, requestAnimationFrame(paso));
+    else contadores.delete(elemento);
+  };
+  contadores.set(elemento, requestAnimationFrame(paso));
+}
+
+function reiniciarEuros(elemento) {
+  const enCurso = contadores.get(elemento);
+  if (enCurso !== undefined) cancelAnimationFrame(enCurso);
+  contadores.delete(elemento);
+  delete elemento.dataset.centimos;
+  elemento.textContent = "";
+}
+
+// Barra partida: el centro es "estar a mano"; a la derecha lo que te deben, a la izquierda lo que debes.
+// La proporción va de -1 a 1 y el CSS se encarga de animar el cambio.
+function fijarBarra(barra, proporcion) {
+  barra.style.setProperty("--mas", String(Math.max(0, proporcion)));
+  barra.style.setProperty("--menos", String(Math.max(0, -proporcion)));
+}
+
+function crearBarra() {
+  const barra = el("div", "barra-partida");
+  barra.setAttribute("aria-hidden", "true");
+  barra.append(el("span", "relleno mas"), el("span", "relleno menos"));
+  return barra;
+}
+
+// Cada elemento de una lista entra un poco después que el anterior
+function escalonar(lista) {
+  Array.from(lista.children).forEach((hijo, i) => hijo.style.setProperty("--n", String(Math.min(i, 12))));
+}
+
+// Aviso flotante que se retira solo. Es solo apariencia: el texto también queda en la zona
+// de mensajes de la pantalla (que es la que leen los lectores de pantalla).
+function avisar(texto) {
+  const zona = $("toasts");
+  const toast = el("div", "toast", texto);
+  zona.appendChild(toast);
+  while (zona.children.length > 3) zona.firstElementChild.remove();
+  setTimeout(() => {
+    toast.classList.add("saliendo");
+    toast.addEventListener("animationend", () => toast.remove(), { once: true });
+    setTimeout(() => toast.remove(), 700); // por si la animación no llega a ejecutarse
+  }, 4200);
+}
+
+// El brillo de las tarjetas sigue al puntero: aquí solo se guarda dónde está
+function activarBrillo() {
+  let pendiente = false;
+  document.addEventListener("pointermove", (evento) => {
+    if (pendiente || evento.pointerType === "touch" || !(evento.target instanceof Element)) return;
+    const tarjeta = evento.target.closest(".brillo");
+    if (!tarjeta) return;
+    pendiente = true;
+    requestAnimationFrame(() => {
+      const caja = tarjeta.getBoundingClientRect();
+      tarjeta.style.setProperty("--x", `${evento.clientX - caja.left}px`);
+      tarjeta.style.setProperty("--y", `${evento.clientY - caja.top}px`);
+      pendiente = false;
+    });
+  }, { passive: true });
+}
+
 function limpiarDatosPrivados() {
   for (const id of LISTAS_PRIVADAS) $(id).replaceChildren();
+  for (const id of ["resumen-balance", "resumen-total"]) reiniciarEuros($(id));
+  for (const id of ["grupo-titulo", "resumen-balance-texto", "resumen-gastos-n"]) $(id).textContent = "";
+  fijarBarra($("resumen-barra"), 0);
+  $("vacio-grupos").hidden = true;
   grupoMostrado = null;
 }
 
@@ -64,7 +175,13 @@ export function mostrar(pantalla) {
 export function mostrarMensaje(zona, texto, tipo = "error") {
   const elemento = $(`mensaje-${zona}`);
   elemento.textContent = texto;
-  elemento.className = texto ? `mensaje ${tipo}` : "mensaje";
+  // Se quita y se vuelve a poner la clase para que la sacudida del error se repita cada vez
+  elemento.className = "mensaje";
+  if (!texto) return;
+  void elemento.offsetWidth;
+  const comoToast = tipo === "ok" && ZONAS_CON_TOAST.includes(zona);
+  elemento.className = `mensaje ${tipo}${comoToast ? " silencioso" : ""}`;
+  if (comoToast) avisar(texto);
 }
 
 export function confirmar(texto) {
@@ -72,6 +189,7 @@ export function confirmar(texto) {
 }
 
 export function ocupado(estaOcupado) {
+  document.body.classList.toggle("ocupado", estaOcupado); // enciende la barra de carga de arriba
   for (const boton of document.querySelectorAll("button")) {
     if (boton.dataset.bloqueado) continue; // los botones desactivados a propósito siguen así
     boton.disabled = estaOcupado;
@@ -80,20 +198,21 @@ export function ocupado(estaOcupado) {
 
 // ---------- sesión y cuenta ----------
 export function mostrarSesion(usuario) {
-  const pequeno = $("barra-avatar");
-  pequeno.textContent = (usuario.email[0] || "?").toUpperCase();
-  pequeno.style.setProperty("--tono", String((usuario.id * 67) % 360));
+  pintarAvatar($("barra-avatar"), usuario);
   // Solo es apariencia: el servidor es quien impide el acceso a quien no es administrador
   $("nav-admin").hidden = usuario.rol !== "admin";
 }
 
+function ponerInsignia(elemento, valor) {
+  elemento.textContent = valor;
+  elemento.dataset.valor = valor; // el color de la insignia depende de este valor
+}
+
 export function mostrarCuenta(usuario) {
-  const grande = $("cuenta-avatar");
-  grande.textContent = (usuario.email[0] || "?").toUpperCase();
-  grande.style.setProperty("--tono", String((usuario.id * 67) % 360));
+  pintarAvatar($("cuenta-avatar"), usuario);
   $("cuenta-email").textContent = usuario.email;
-  $("cuenta-rol").textContent = usuario.rol;
-  $("cuenta-estado").textContent = usuario.estado;
+  ponerInsignia($("cuenta-rol"), usuario.rol);
+  ponerInsignia($("cuenta-estado"), usuario.estado);
   mostrar("cuenta");
 }
 
@@ -103,7 +222,7 @@ export function mostrarGrupos(grupos) {
   lista.replaceChildren();
   for (const grupo of grupos) {
     const item = el("li");
-    const boton = el("button", "tarjeta-grupo");
+    const boton = el("button", "tarjeta-grupo brillo");
     boton.type = "button";
     boton.dataset.grupoId = String(grupo.id);
     boton.append(
@@ -120,16 +239,19 @@ export function mostrarGrupos(grupos) {
     item.appendChild(boton);
     lista.appendChild(item);
   }
+  escalonar(lista);
   $("vacio-grupos").hidden = grupos.length > 0;
   $("grupo-nombre").value = "";
 }
 
 function seleccionarPestana(nombre) {
-  for (const pestana of document.querySelectorAll("[data-pestana]")) {
+  document.querySelectorAll("[data-pestana]").forEach((pestana, posicion) => {
     const activa = pestana.dataset.pestana === nombre;
     pestana.classList.toggle("activa", activa);
     pestana.setAttribute("aria-selected", String(activa));
-  }
+    // El indicador que se desliza bajo las pestañas se coloca con esta posición
+    if (activa) $("pantalla-grupo").querySelector(".pestanas").style.setProperty("--i", String(posicion));
+  });
   for (const panel of document.querySelectorAll("[data-panel]")) {
     panel.hidden = panel.dataset.panel !== nombre;
   }
@@ -141,15 +263,22 @@ function fila(...hijos) {
   return item;
 }
 
-function textoFila(titulo, detalle) {
+function textoFila(titulo, detalle, ...extra) {
   const caja = el("div", "fila-texto");
-  caja.append(el("strong", "", titulo), el("small", "", detalle));
+  caja.append(el("strong", "", titulo), el("small", "", detalle), ...extra);
   return caja;
 }
 
 export function mostrarGrupo(detalle, idActual) {
   mostrar("grupo");
-  if (grupoMostrado !== detalle.id) seleccionarPestana("gastos"); // al cambiar de grupo
+  const cambioDeGrupo = grupoMostrado !== detalle.id;
+  if (cambioDeGrupo) {
+    seleccionarPestana("gastos"); // al cambiar de grupo
+    // Los números y la barra del resumen empiezan desde cero para que se vea cómo se llenan
+    reiniciarEuros($("resumen-balance"));
+    reiniciarEuros($("resumen-total"));
+    fijarBarra($("resumen-barra"), 0);
+  }
   grupoMostrado = detalle.id;
 
   const porId = new Map(detalle.miembros.map((m) => [m.id, m]));
@@ -167,14 +296,16 @@ export function mostrarGrupo(detalle, idActual) {
 
   // resumen
   const miSaldo = detalle.saldos.find((s) => s.usuario_id === idActual)?.saldo ?? 0;
+  const mayorSaldo = Math.max(1, ...detalle.saldos.map((s) => Math.abs(s.saldo)));
   const balance = $("resumen-balance");
-  balance.textContent = euros(Math.abs(miSaldo));
+  animarEuros(balance, Math.abs(miSaldo));
   balance.className = `dato-valor ${miSaldo > 0 ? "positivo" : miSaldo < 0 ? "negativo" : ""}`.trim();
   $("resumen-balance-texto").textContent =
     miSaldo > 0 ? "Te deben" : miSaldo < 0 ? "Debes" : "Estás al día";
-  $("resumen-total").textContent = euros(detalle.gastos.reduce((t, g) => t + g.importe, 0));
+  animarEuros($("resumen-total"), detalle.gastos.reduce((t, g) => t + g.importe, 0));
   $("resumen-gastos-n").textContent =
     detalle.gastos.length === 1 ? "1 gasto" : `${detalle.gastos.length} gastos`;
+  const barras = [[$("resumen-barra"), miSaldo / mayorSaldo]];
 
   // gastos
   const gastos = $("lista-gastos");
@@ -206,9 +337,11 @@ export function mostrarGrupo(detalle, idActual) {
   for (const { usuario_id: id, saldo } of detalle.saldos) {
     const miembro = porId.get(id) ?? { id, email: "?" };
     const texto = saldo > 0 ? `+${euros(saldo)}` : saldo < 0 ? `−${euros(-saldo)}` : euros(0);
+    const barra = crearBarra();
+    barras.push([barra, saldo / mayorSaldo]);
     saldos.appendChild(fila(
       avatar(miembro),
-      textoFila(quien(id), saldo > 0 ? "Le deben" : saldo < 0 ? "Debe" : "Al día"),
+      textoFila(quien(id), saldo > 0 ? "Le deben" : saldo < 0 ? "Debe" : "Al día", barra),
       el("span", `fila-importe ${saldo > 0 ? "positivo" : saldo < 0 ? "negativo" : ""}`.trim(), texto),
     ));
   }
@@ -284,6 +417,14 @@ export function mostrarGrupo(detalle, idActual) {
     actividad.appendChild(item);
   }
   $("vacio-actividad").hidden = (detalle.actividad ?? []).length > 0;
+
+  for (const lista of [gastos, saldos, transferencias, pagos, miembros, invitaciones, actividad]) {
+    escalonar(lista);
+  }
+  // Las barras se llenan un instante después de pintarse, para que se vea el movimiento
+  siguienteFrame(() => {
+    for (const [barra, proporcion] of barras) fijarBarra(barra, proporcion);
+  });
 }
 
 // Convierte una entrada del historial en un icono y una frase. Un tipo desconocido
@@ -294,7 +435,7 @@ function describirActividad(entrada, quien) {
   switch (entrada.tipo) {
     case "grupo_creado": return ["★", `${autor} creó el grupo`];
     case "miembro_anadido": return ["+", `${autor} añadió a ${quien(d.miembro_id)}`];
-    case "invitacion_enviada": return ["✉", `${autor} invitó a ${d.email}`];
+    case "invitacion_enviada": return ["✉︎", `${autor} invitó a ${d.email}`];
     case "invitacion_aceptada": return ["✓", `${autor} se unió al grupo`];
     case "gasto_creado": return ["€", `${autor} añadió «${d.concepto}» (${euros(d.importe)})`];
     case "gasto_eliminado": return ["×", `${autor} eliminó «${d.concepto}» (${euros(d.importe)})`];
@@ -363,8 +504,13 @@ export function mostrarUsuarios(usuarios, idActual) {
   cuerpo.replaceChildren();
   for (const usuario of usuarios) {
     const fila = el("tr");
-    for (const texto of [usuario.email, usuario.rol, usuario.estado]) {
-      fila.appendChild(el("td", "", texto));
+    fila.appendChild(el("td", "", usuario.email));
+    for (const valor of [usuario.rol, usuario.estado]) {
+      const celda = el("td");
+      const insignia = el("span", "insignia", valor);
+      insignia.dataset.valor = valor;
+      celda.appendChild(insignia);
+      fila.appendChild(celda);
     }
     const acciones = el("td");
     acciones.appendChild(crearBoton("¿Activo?", "activo", usuario));
@@ -381,6 +527,7 @@ export function mostrarUsuarios(usuarios, idActual) {
     fila.appendChild(acciones);
     cuerpo.appendChild(fila);
   }
+  escalonar(cuerpo);
 }
 
 // ---------- eventos ----------
@@ -464,6 +611,17 @@ export function enlazar(controlador) {
   $("cancelar-gasto").addEventListener("click", () => cerrarDialogoGasto());
   $("boton-logout").addEventListener("click", () => alCerrarSesion());
   $("boton-eliminar-cuenta").addEventListener("click", () => alEliminarMiCuenta());
+
+  // La ventana de gasto también se cierra pulsando en el fondo oscuro (solo si el clic
+  // empezó y acabó ahí: así no se cierra al soltar un texto seleccionado)
+  const dialogo = $("dialogo-gasto");
+  let empezoEnElFondo = false;
+  dialogo.addEventListener("pointerdown", (evento) => { empezoEnElFondo = evento.target === dialogo; });
+  dialogo.addEventListener("click", (evento) => {
+    if (evento.target === dialogo && empezoEnElFondo) cerrarDialogoGasto();
+  });
+
+  activarBrillo();
 
   $("reenviar-confirmacion").addEventListener("click", (evento) => {
     evento.preventDefault();
