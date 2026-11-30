@@ -7,8 +7,7 @@ from back.datos.mongo import RepositorioTokensMongo
 from back.datos.tokens_memoria import RepositorioTokensMemoria
 from back.logica.tokens import TokenConfirmacion
 
-AHORA = datetime(2026, 11, 16, 12, 0, tzinfo=timezone.utc)
-
+AHORA = datetime(2099, 1, 1, 12, 0, tzinfo=timezone.utc)
 
 @pytest.fixture(params=["memoria", "mongo"])
 def repo(request):

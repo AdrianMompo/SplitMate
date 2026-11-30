@@ -20,7 +20,7 @@ CLAVE = "clave-segura-1"
 
 class Reloj:
     def __init__(self):
-        self.ahora = datetime(2026, 11, 16, 12, 0, tzinfo=timezone.utc)
+        self.ahora = datetime(2099, 1, 1, 12, 0, tzinfo=timezone.utc)
 
     def __call__(self):
         return self.ahora
