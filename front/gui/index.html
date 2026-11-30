@@ -3,10 +3,14 @@
 
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="dark">
-  <meta name="theme-color" content="#0b0f17">
+  <meta name="theme-color" content="#090c11">
   <title>SplitMate</title>
+  <!-- Icono de la pestaña: una moneda partida en dos, la misma marca que usa la interfaz -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3CclipPath id='c'%3E%3Ccircle cx='16' cy='16' r='15'/%3E%3C/clipPath%3E%3C/defs%3E%3Cg clip-path='url(%23c)'%3E%3Cpolygon fill='%238372ff' points='0,0 17,0 13,32 0,32'/%3E%3Cpolygon fill='%2338e1b5' points='19,0 32,0 32,32 15,32'/%3E%3C/g%3E%3C/svg%3E">
+  <link rel="preload" href="/front/gui/fuentes/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/front/gui/fuentes/geist.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/front/gui/estilos.css">
 </head>
 
@@ -15,15 +19,29 @@
     <p class="mensaje error">Esta aplicación necesita JavaScript.</p>
   </noscript>
 
+  <!-- Barra fina que aparece arriba mientras se espera al servidor -->
+  <div class="progreso" aria-hidden="true"></div>
+  <!-- Avisos que se esconden solos (los errores y el texto accesible siguen en cada pantalla) -->
+  <div class="toasts" id="toasts" aria-hidden="true"></div>
+
   <header id="barra" class="barra" hidden>
     <div class="barra-interior">
       <a class="marca" href="#" id="ir-inicio">
-        <span class="marca-logo">S</span><span class="marca-texto">SplitMate</span>
+        <span class="marca-logo" aria-hidden="true">S</span><span class="marca-texto">SplitMate</span>
       </a>
       <nav class="nav" aria-label="Principal">
-        <button type="button" class="nav-boton" data-nav="grupos">Grupos</button>
-        <button type="button" class="nav-boton" data-nav="admin" id="nav-admin" hidden>Administración</button>
-        <button type="button" class="nav-boton" data-nav="cuenta">Cuenta</button>
+        <button type="button" class="nav-boton" data-nav="grupos">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17" cy="9" r="2.4"/><path d="M17 14c2.6 0 4.5 1.8 4.5 4.5"/></svg>
+          <span>Grupos</span>
+        </button>
+        <button type="button" class="nav-boton" data-nav="admin" id="nav-admin" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>
+          <span>Administración</span>
+        </button>
+        <button type="button" class="nav-boton" data-nav="cuenta">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c0-3.9 3.1-6.5 7-6.5s7 2.6 7 6.5"/></svg>
+          <span>Cuenta</span>
+        </button>
       </nav>
       <span class="avatar" id="barra-avatar" aria-hidden="true"></span>
     </div>
@@ -32,8 +50,29 @@
   <main>
     <!-- ===== Acceso ===== -->
     <section id="pantalla-login" class="auth" hidden>
-      <div class="auth-tarjeta">
-        <div class="auth-marca"><span class="marca-logo grande">S</span></div>
+      <!-- Ejemplo decorativo de un reparto; no son datos reales -->
+      <div class="escena" aria-hidden="true">
+        <p class="escena-pie">Ejemplo de reparto entre tres</p>
+        <div class="ticket-marco">
+          <div class="ticket">
+            <div class="ticket-cab"><strong>Fin de semana en Toledo</strong></div>
+            <ul class="ticket-lineas">
+              <li><span>Cena</span><span>54,00 €</span></li>
+              <li><span>Taxi</span><span>21,00 €</span></li>
+              <li><span>Helado</span><span>15,00 €</span></li>
+            </ul>
+            <div class="ticket-total"><span>Total</span><strong class="ticket-cifra"></strong></div>
+          </div>
+        </div>
+        <div class="partes-ejemplo">
+          <div class="parte" style="--tono: 22"><span class="avatar">A</span><span>Ana</span><strong>30,00 €</strong></div>
+          <div class="parte" style="--tono: 205"><span class="avatar">L</span><span>Leo</span><strong>30,00 €</strong></div>
+          <div class="parte" style="--tono: 320"><span class="avatar">M</span><span>Mar</span><strong>30,00 €</strong></div>
+        </div>
+      </div>
+
+      <div class="auth-tarjeta brillo">
+        <div class="auth-marca"><span class="marca-logo grande" aria-hidden="true">S</span></div>
         <h1>Bienvenido a SplitMate</h1>
         <p class="sub">Reparte gastos con tus amigos sin discusiones.</p>
         <form id="form-login">
@@ -46,7 +85,10 @@
           <button type="submit" class="primario ancho">Entrar</button>
         </form>
         <p class="separador"><span>o</span></p>
-        <a class="boton-externo" href="/auth/github/login">Continuar con GitHub</a>
+        <a class="boton-externo" href="/auth/github/login">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+          Continuar con GitHub
+        </a>
         <p id="mensaje-login" class="mensaje" role="alert"></p>
         <p class="pie">¿No te llegó el correo de confirmación? <a href="#" id="reenviar-confirmacion">Reenviar</a></p>
         <p class="pie">¿No tienes cuenta? <a href="#" id="ir-registro">Regístrate</a></p>
@@ -54,8 +96,28 @@
     </section>
 
     <section id="pantalla-registro" class="auth" hidden>
-      <div class="auth-tarjeta">
-        <div class="auth-marca"><span class="marca-logo grande">S</span></div>
+      <div class="escena" aria-hidden="true">
+        <p class="escena-pie">Ejemplo de reparto entre tres</p>
+        <div class="ticket-marco">
+          <div class="ticket">
+            <div class="ticket-cab"><strong>Fin de semana en Toledo</strong></div>
+            <ul class="ticket-lineas">
+              <li><span>Cena</span><span>54,00 €</span></li>
+              <li><span>Taxi</span><span>21,00 €</span></li>
+              <li><span>Helado</span><span>15,00 €</span></li>
+            </ul>
+            <div class="ticket-total"><span>Total</span><strong class="ticket-cifra"></strong></div>
+          </div>
+        </div>
+        <div class="partes-ejemplo">
+          <div class="parte" style="--tono: 22"><span class="avatar">A</span><span>Ana</span><strong>30,00 €</strong></div>
+          <div class="parte" style="--tono: 205"><span class="avatar">L</span><span>Leo</span><strong>30,00 €</strong></div>
+          <div class="parte" style="--tono: 320"><span class="avatar">M</span><span>Mar</span><strong>30,00 €</strong></div>
+        </div>
+      </div>
+
+      <div class="auth-tarjeta brillo">
+        <div class="auth-marca"><span class="marca-logo grande" aria-hidden="true">S</span></div>
         <h1>Crea tu cuenta</h1>
         <p class="sub">Te enviaremos un correo para confirmarla.</p>
         <form id="form-registro">
@@ -68,7 +130,10 @@
           <button type="submit" class="primario ancho">Registrarme</button>
         </form>
         <p class="separador"><span>o</span></p>
-        <a class="boton-externo" href="/auth/github/login">Continuar con GitHub</a>
+        <a class="boton-externo" href="/auth/github/login">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+          Continuar con GitHub
+        </a>
         <p id="mensaje-registro" class="mensaje" role="alert"></p>
         <p class="pie">¿Ya tienes cuenta? <a href="#" id="ir-login">Inicia sesión</a></p>
       </div>
@@ -92,79 +157,87 @@
 
     <!-- ===== Un grupo ===== -->
     <section id="pantalla-grupo" class="vista" hidden>
-      <button type="button" class="enlace" id="volver-grupos">← Todos los grupos</button>
+      <button type="button" class="enlace" id="volver-grupos">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        Todos los grupos
+      </button>
       <div class="cabecera-vista">
         <h1 id="grupo-titulo"></h1>
         <div id="grupo-chips" class="chips"></div>
       </div>
 
-      <div class="resumen">
-        <div class="dato">
-          <span class="dato-etiqueta">Tu balance</span>
-          <strong id="resumen-balance" class="dato-valor"></strong>
-          <span id="resumen-balance-texto" class="dato-sub"></span>
+      <div class="grupo-cuerpo">
+        <div class="resumen">
+          <div class="dato dato-principal brillo">
+            <span class="dato-etiqueta">Tu balance</span>
+            <strong id="resumen-balance" class="dato-valor"></strong>
+            <span id="resumen-balance-texto" class="dato-sub"></span>
+            <div id="resumen-barra" class="barra-partida" aria-hidden="true"><span class="relleno mas"></span><span class="relleno menos"></span></div>
+          </div>
+          <div class="dato brillo">
+            <span class="dato-etiqueta">Gasto total</span>
+            <strong id="resumen-total" class="dato-valor secundario"></strong>
+            <span id="resumen-gastos-n" class="dato-sub"></span>
+          </div>
         </div>
-        <div class="dato">
-          <span class="dato-etiqueta">Gasto total</span>
-          <strong id="resumen-total" class="dato-valor"></strong>
-          <span id="resumen-gastos-n" class="dato-sub"></span>
+
+        <div class="grupo-principal">
+          <p id="mensaje-grupo" class="mensaje" role="alert"></p>
+
+          <div class="pestanas" role="tablist">
+            <button type="button" role="tab" class="pestana activa" data-pestana="gastos" aria-selected="true">Gastos</button>
+            <button type="button" role="tab" class="pestana" data-pestana="saldos" aria-selected="false">Saldos</button>
+            <button type="button" role="tab" class="pestana" data-pestana="miembros" aria-selected="false">Miembros</button>
+            <button type="button" role="tab" class="pestana" data-pestana="actividad" aria-selected="false">Actividad</button>
+          </div>
+
+          <div data-panel="gastos">
+            <div class="barra-acciones">
+              <button type="button" class="primario" id="boton-nuevo-gasto">+ Añadir gasto</button>
+            </div>
+            <ul id="lista-gastos" class="lista"></ul>
+            <p id="vacio-gastos" class="vacio" hidden>Aún no hay gastos. Añade el primero.</p>
+          </div>
+
+          <div data-panel="saldos" hidden>
+            <h2>Balances</h2>
+            <ul id="lista-saldos" class="lista"></ul>
+            <h2>Para saldar cuentas</h2>
+            <ul id="lista-transferencias" class="lista"></ul>
+            <p id="vacio-transferencias" class="vacio" hidden>Todo está saldado. No se debe nada.</p>
+            <h2>Pagos registrados</h2>
+            <ul id="lista-liquidaciones" class="lista"></ul>
+            <p id="vacio-liquidaciones" class="vacio" hidden>Todavía no se ha registrado ningún pago.</p>
+          </div>
+
+          <div data-panel="miembros" hidden>
+            <ul id="lista-miembros" class="lista"></ul>
+            <div id="bloque-invitaciones" hidden>
+              <h2>Invitaciones pendientes</h2>
+              <ul id="lista-invitaciones" class="lista"></ul>
+            </div>
+            <h2>Añadir a alguien</h2>
+            <form id="form-miembro" class="fila-form">
+              <input type="email" id="miembro-email" placeholder="email@ejemplo.com" aria-label="Email de la persona" required>
+              <button type="submit" class="primario">Añadir</button>
+            </form>
+            <p class="nota">Si ya tiene cuenta entra al grupo directamente. Si no, le enviamos una invitación por correo y se unirá cuando se registre con ese mismo email.</p>
+          </div>
+
+          <div data-panel="actividad" hidden>
+            <ul id="lista-actividad" class="lista"></ul>
+            <p id="vacio-actividad" class="vacio" hidden>Todavía no hay actividad.</p>
+          </div>
         </div>
-      </div>
-
-      <p id="mensaje-grupo" class="mensaje" role="alert"></p>
-
-      <div class="pestanas" role="tablist">
-        <button type="button" role="tab" class="pestana activa" data-pestana="gastos" aria-selected="true">Gastos</button>
-        <button type="button" role="tab" class="pestana" data-pestana="saldos" aria-selected="false">Saldos</button>
-        <button type="button" role="tab" class="pestana" data-pestana="miembros" aria-selected="false">Miembros</button>
-        <button type="button" role="tab" class="pestana" data-pestana="actividad" aria-selected="false">Actividad</button>
-      </div>
-
-      <div data-panel="gastos">
-        <div class="barra-acciones">
-          <button type="button" class="primario" id="boton-nuevo-gasto">+ Añadir gasto</button>
-        </div>
-        <ul id="lista-gastos" class="lista"></ul>
-        <p id="vacio-gastos" class="vacio" hidden>Aún no hay gastos. Añade el primero.</p>
-      </div>
-
-      <div data-panel="saldos" hidden>
-        <h2>Balances</h2>
-        <ul id="lista-saldos" class="lista"></ul>
-        <h2>Para saldar cuentas</h2>
-        <ul id="lista-transferencias" class="lista"></ul>
-        <p id="vacio-transferencias" class="vacio" hidden>Todo está saldado. No se debe nada.</p>
-        <h2>Pagos registrados</h2>
-        <ul id="lista-liquidaciones" class="lista"></ul>
-        <p id="vacio-liquidaciones" class="vacio" hidden>Todavía no se ha registrado ningún pago.</p>
-      </div>
-
-      <div data-panel="miembros" hidden>
-        <ul id="lista-miembros" class="lista"></ul>
-        <div id="bloque-invitaciones" hidden>
-          <h2>Invitaciones pendientes</h2>
-          <ul id="lista-invitaciones" class="lista"></ul>
-        </div>
-        <h2>Añadir a alguien</h2>
-        <form id="form-miembro" class="fila-form">
-          <input type="email" id="miembro-email" placeholder="email@ejemplo.com" aria-label="Email de la persona" required>
-          <button type="submit" class="primario">Añadir</button>
-        </form>
-        <p class="nota">Si ya tiene cuenta entra al grupo directamente. Si no, le enviamos una invitación por correo y se unirá cuando se registre con ese mismo email.</p>
-      </div>
-
-      <div data-panel="actividad" hidden>
-        <ul id="lista-actividad" class="lista"></ul>
-        <p id="vacio-actividad" class="vacio" hidden>Todavía no hay actividad.</p>
       </div>
     </section>
 
     <!-- ===== Cuenta ===== -->
-    <section id="pantalla-cuenta" class="vista" hidden>
+    <section id="pantalla-cuenta" class="vista estrecha" hidden>
       <div class="cabecera-vista">
         <h1>Tu cuenta</h1>
       </div>
-      <div class="tarjeta-cuenta">
+      <div class="tarjeta-cuenta brillo">
         <span class="avatar grande" id="cuenta-avatar" aria-hidden="true"></span>
         <div>
           <strong id="cuenta-email"></strong>
@@ -212,7 +285,7 @@
         <input type="text" id="gasto-concepto" maxlength="80" placeholder="Cena, taxi, alquiler…" required>
       </label>
       <label>Importe (€)
-        <input type="text" id="gasto-importe" inputmode="decimal" placeholder="12,50" autocomplete="off" required>
+        <input type="text" id="gasto-importe" class="importe" inputmode="decimal" placeholder="12,50" autocomplete="off" required>
       </label>
       <label>Pagó
         <select id="gasto-pagador"></select>
