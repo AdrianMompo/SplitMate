@@ -23,11 +23,14 @@ ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "")
 CONFIRMAR_AUTOMATICAMENTE = _activado("CONFIRMAR_AUTOMATICAMENTE")
 COOKIE_SEGURA = _activado("COOKIE_SEGURA")  # true en producción (https)
 
-# OAuth con GitHub (Hito 4). El redirect_uri es BASE_URL + /auth/github/callback y debe
-# coincidir exactamente con la URL registrada en la OAuth App de GitHub.
+# Inicio de sesión con GitHub y con Google (OAuth). El redirect_uri de cada proveedor es
+# BASE_URL + /auth/<proveedor>/callback y debe coincidir exactamente con la URL registrada
+# en su consola (la OAuth App de GitHub; el cliente OAuth de Google Cloud).
 BASE_URL = (os.getenv("BASE_URL", "").strip() or "http://127.0.0.1:8000").rstrip("/")
 GITHUB_CLIENT_ID = os.getenv("GITHUB_CLIENT_ID", "").strip()
 GITHUB_CLIENT_SECRET = os.getenv("GITHUB_CLIENT_SECRET", "").strip()
+GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID", "").strip()
+GOOGLE_CLIENT_SECRET = os.getenv("GOOGLE_CLIENT_SECRET", "").strip()
 
 # Correo transaccional (Brevo). Sin BREVO_API_KEY y MAIL_REMITENTE no se envía nada.
 BREVO_API_KEY = os.getenv("BREVO_API_KEY", "").strip()

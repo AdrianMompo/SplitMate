@@ -1,7 +1,8 @@
 import httpx
 import pytest
 
-from back.externos.github import ErrorProveedor, ProveedorGitHub, SinEmailVerificado
+from back.externos.github import ProveedorGitHub
+from back.logica.oauth import ErrorProveedor, SinEmailVerificado
 
 REDIRECT = "http://127.0.0.1:8000/auth/github/callback"
 

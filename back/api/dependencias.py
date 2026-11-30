@@ -2,7 +2,7 @@ import logging
 from datetime import timedelta
 from functools import lru_cache
 
-from fastapi import Cookie, Depends, Response
+from fastapi import Cookie, Depends, HTTPException, Response
 
 from back import config
 from back.datos.memoria import RepositorioMemoria
@@ -13,11 +13,13 @@ from back.datos.tokens_memoria import RepositorioTokensMemoria
 from back.externos.brevo import EnviadorBrevo
 from back.externos.correo_simulado import EnviadorSimulado
 from back.externos.github import ProveedorGitHub
+from back.externos.google import ProveedorGoogle
 from back.logica.confirmacion import ServicioConfirmacion
 from back.logica.correo import EnviadorCorreo
 from back.logica.grupos import ServicioGrupos
 from back.logica.auth import ServicioAuth
 from back.logica.modelos import Usuario
+from back.logica.oauth import ProveedorOAuth
 from back.logica.servicio import ServicioUsuarios
 from back.logica.errores import ErrorDeNegocio
 
@@ -95,9 +97,20 @@ def usuario_de_sesion(
     return auth.usuario_de_sesion(sesion)
 
 
-def get_proveedor() -> ProveedorGitHub:
-    """Proveedor OAuth. Se ensambla aquí para poder sustituirlo en las pruebas."""
-    return ProveedorGitHub(config.GITHUB_CLIENT_ID, config.GITHUB_CLIENT_SECRET)
+# Proveedores de inicio de sesión externo, por el nombre que lleva su URL (/auth/<nombre>/login).
+# Para añadir otro basta con su clase en back/externos y una línea aquí.
+PROVEEDORES_OAUTH = {
+    "github": lambda: ProveedorGitHub(config.GITHUB_CLIENT_ID, config.GITHUB_CLIENT_SECRET),
+    "google": lambda: ProveedorGoogle(config.GOOGLE_CLIENT_ID, config.GOOGLE_CLIENT_SECRET),
+}
+
+
+def get_proveedor(nombre: str) -> ProveedorOAuth:
+    """Proveedor OAuth de la URL. Se ensambla aquí para poder sustituirlo en las pruebas."""
+    fabrica = PROVEEDORES_OAUTH.get(nombre)
+    if fabrica is None:
+        raise HTTPException(status_code=404)
+    return fabrica()
 
 
 def poner_cookie_sesion(response: Response, token: str) -> None:

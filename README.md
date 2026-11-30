@@ -1,6 +1,6 @@
 # SplitMate
 
-Aplicación web tipo SaaS para repartir gastos compartidos entre amigos. Este Sprint 1 entrega la base: gestión de usuarios con registro, confirmación por correo, inicio de sesión local y con GitHub, roles y administración, organizada en capas.
+Aplicación web tipo SaaS para repartir gastos compartidos entre amigos. Este Sprint 1 entrega la base: gestión de usuarios con registro, confirmación por correo, inicio de sesión local, con GitHub y con Google, roles y administración, organizada en capas.
 
 Proyecto individual de *Procesos de Ingeniería del Software* (curso 2026-2027).
 
@@ -15,7 +15,7 @@ Proyecto individual de *Procesos de Ingeniería del Software* (curso 2026-2027).
 | JavaScript sin framework (módulos ES) | Frontend pequeño que separa interfaz, controlador y cliente de comunicación sin dependencias. |
 | MongoDB Atlas (M0) | Base de datos real con capa gratuita permanente; la misma cadena de conexión sirve en local y en producción, y un índice único garantiza el email único. |
 | argon2-cffi | Hash seguro para las contraseñas; nunca se guardan en claro. |
-| httpx | Cliente HTTP para hablar con GitHub (OAuth) y con Brevo (correo). |
+| httpx | Cliente HTTP para hablar con GitHub y Google (OAuth) y con Brevo (correo). |
 | Brevo (API de correo transaccional) | Capa gratuita de envío; se usa su API por HTTPS porque el SMTP directo suele estar bloqueado en nubes gratuitas. |
 | pytest + mongomock | Pruebas automáticas rápidas sin necesidad de una base de datos real. |
 | Docker + Google Cloud Run | Contenedor con capa gratuita y URL pública. |
@@ -30,7 +30,7 @@ back/
   api/             capa API: endpoints, sesión, traducción de errores a HTTP
   logica/          capa de lógica: reglas de negocio y contratos (interfaces)
   datos/           capa de acceso a datos: memoria y MongoDB
-  externos/        servicios externos: GitHub (OAuth) y Brevo (correo)
+  externos/        servicios externos: GitHub y Google (OAuth) y Brevo (correo)
 front/
   gui/             capa de presentación (HTML, CSS y vista)
   controlador/     une la interfaz con el cliente
@@ -45,7 +45,7 @@ Recorrido de una petición: `GUI → controlador → com → API → lógica →
 ## Funcionalidad
 
 - Registro local con confirmación por correo: la cuenta queda *pendiente* hasta pulsar el enlace (caduca en 24 h, vale una vez) y una cuenta pendiente no puede iniciar sesión. Se puede reenviar el correo.
-- Inicio de sesión local y con GitHub. Cierre de sesión que invalida la sesión en el servidor. La sesión se mantiene entre recargas.
+- Inicio de sesión local, con GitHub y con Google (un mismo flujo OAuth para todos los proveedores). Cierre de sesión que invalida la sesión en el servidor. La sesión se mantiene entre recargas.
 - Roles de usuario y administrador, aplicados siempre en el servidor.
 - El administrador puede listar usuarios (email, rol, estado) y comprobar si uno está activo. Activo significa confirmado por correo o creado por OAuth, y no eliminado.
 - Un administrador puede eliminar a cualquier usuario y un usuario normal solo su propia cuenta. Una cuenta eliminada no puede volver a entrar.
@@ -70,7 +70,7 @@ copy .env.example .env          # Windows (Mac/Linux: cp .env.example .env) y re
 uvicorn back.main:app --reload
 ```
 
-La aplicación queda en http://127.0.0.1:8000 (usa `127.0.0.1`, no `localhost`, para que la cookie del inicio de sesión con GitHub funcione). La documentación automática de la API está en `/docs`.
+La aplicación queda en http://127.0.0.1:8000 (usa `127.0.0.1`, no `localhost`, para que la cookie del inicio de sesión con GitHub o Google funcione). La documentación automática de la API está en `/docs`.
 
 Notas para el entorno local:
 
@@ -78,6 +78,7 @@ Notas para el entorno local:
 - Usa una base de datos distinta a la de producción (`MONGODB_DB`) para no mezclar datos.
 - Sin `BREVO_API_KEY` y `MAIL_REMITENTE` no se envían correos. Para probar sin correo se puede poner `CONFIRMAR_AUTOMATICAMENTE=true`, que activa las cuentas al registrarse (no usar en producción).
 - Para probar el acceso con GitHub hay que crear una *OAuth App* en GitHub (Settings → Developer settings → OAuth Apps) con la URL de retorno `http://127.0.0.1:8000/auth/github/callback`. Para producción se necesita otra app con la URL pública, porque GitHub admite una sola URL de retorno por aplicación.
+- Para probar el acceso con Google hay que crear un *ID de cliente de OAuth* de tipo «Aplicación web» en Google Cloud (APIs y servicios → Credenciales), configurar antes la pantalla de consentimiento y añadir la URL de retorno `http://127.0.0.1:8000/auth/google/callback`. El mismo cliente admite también la URL pública de producción (`https://<tu-dominio>/auth/google/callback`). Mientras la pantalla de consentimiento esté en modo de prueba, solo pueden entrar las cuentas añadidas como usuarios de prueba. Si no se definen `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET`, el botón de Google vuelve a la portada con un aviso de que no está disponible.
 
 ## Ejecutar las pruebas
 
@@ -102,9 +103,11 @@ Solo se indican los nombres; los valores van en `.env` (ignorado por Git) y, en 
 | `ADMIN_EMAIL` | Correo del primer administrador. |
 | `ADMIN_PASSWORD` | Contraseña del primer administrador (secreta). |
 | `LOG_LEVEL` | Nivel del registro de actividad (opcional). |
-| `BASE_URL` | URL base de la aplicación, sin barra final; se usa en los enlaces del correo y en el retorno de GitHub. |
+| `BASE_URL` | URL base de la aplicación, sin barra final; se usa en los enlaces del correo y en el retorno de GitHub y Google. |
 | `GITHUB_CLIENT_ID` | Identificador de la OAuth App de GitHub. |
 | `GITHUB_CLIENT_SECRET` | Secreto de la OAuth App de GitHub (secreto). |
+| `GOOGLE_CLIENT_ID` | Identificador del cliente OAuth de Google. |
+| `GOOGLE_CLIENT_SECRET` | Secreto del cliente OAuth de Google (secreto). |
 | `BREVO_API_KEY` | Clave de la API de Brevo (secreta). |
 | `MAIL_REMITENTE` | Correo remitente verificado en Brevo. |
 | `MAIL_NOMBRE` | Nombre que aparece como remitente. |

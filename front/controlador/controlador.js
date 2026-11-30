@@ -8,16 +8,16 @@ import { eurosACentimos } from "./dinero.js";
 let usuarioActual = null;
 let grupoActual = null; // detalle del grupo que se está viendo
 
-// Textos fijos para los códigos de error del inicio de sesión con GitHub.
+// Textos fijos para los códigos de error del inicio de sesión con un proveedor externo (GitHub, Google).
 // Un código desconocido nunca se muestra tal cual: se usa el mensaje genérico.
 const MENSAJES_OAUTH = {
-  oauth_cancelado: "Has cancelado el acceso con GitHub.",
-  oauth_fallo: "No se pudo iniciar sesión con GitHub. Inténtalo de nuevo.",
-  oauth_sin_email: "Tu cuenta de GitHub no tiene ningún correo verificado.",
+  oauth_cancelado: "Has cancelado el inicio de sesión.",
+  oauth_fallo: "No se pudo iniciar sesión con ese proveedor. Inténtalo de nuevo.",
+  oauth_sin_email: "Esa cuenta no tiene ningún correo verificado.",
   cuenta_eliminada: "La cuenta ha sido eliminada.",
-  oauth_no_configurado: "El acceso con GitHub no está disponible ahora mismo.",
+  oauth_no_configurado: "Ese método de acceso no está disponible ahora mismo.",
 };
-const MENSAJE_OAUTH_GENERICO = "No se pudo iniciar sesión con GitHub.";
+const MENSAJE_OAUTH_GENERICO = "No se pudo iniciar sesión con ese proveedor.";
 
 // Ejecuta una acción con los botones bloqueados y enseña el error en la zona indicada.
 async function conOcupado(zona, accion) {

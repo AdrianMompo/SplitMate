@@ -314,6 +314,7 @@ button.enlace:hover svg { transform: translateX(-3px); }
 .acciones.fin { justify-content: flex-end; }
 .barra-acciones { display: flex; justify-content: flex-end; margin: 1rem 0 0.6rem; }
 
+.externos { display: grid; gap: 0.6rem; }
 .boton-externo {
   display: flex;
   align-items: center;
