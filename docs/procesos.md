@@ -11,9 +11,10 @@ El flujo está resumido en el [README](../README.md) (sección Flujo de trabajo 
 
 ## Flujo de trabajo (GitHub Flow)
 
-- Una rama por cambio, con nombre `feature/<tema>` o `fix/<tema>`, y pull request hacia `main`. El historial de `main` tiene 23 commits de merge de pull request (PR #1 a #22 y #31).
+- Una rama por cambio, con nombre `feature/<tema>` o `fix/<tema>`, y pull request hacia `main`. El historial de `main` tiene 25 commits de merge de pull request (PR #1 a #22, #31, #32 y #33).
 - Las pruebas se ejecutan en local con `pytest` antes de subir la rama (README, sección Ejecutar las pruebas).
-- Cada hito se etiqueta sobre el último commit de `main` del hito: `hito-1` (`cb1da7f`), `hito-2` (`5abcdd0`), `hito-3` (`bc3f256`) y `hito-4` (`d619976`). Las etiquetas `hito-1` y `hito-4` son anotadas; `hito-2` y `hito-3` son ligeras.
+- Cada hito se etiqueta sobre el último commit de `main` del hito: `hito-1` (`cb1da7f`), `hito-2` (`5abcdd0`), `hito-3` (`bc3f256`) y `hito-4` (`d619976`). Las etiquetas `hito-1` y `hito-4` son anotadas; `hito-2` y `hito-3` son ligeras. Después de `hito-4` no hay más etiquetas.
+- En el Sprint 2 las ramas siguen el mismo patrón: `feature/grupos-gastos`, `feature/novedades-grupos`, `fix/pruebas-fecha-fija`, `docs/okf-sprint1` y `feature/rediseno-ui`. El último commit de `main`, `9b45608`, no tiene commit de merge. Por verificar en la pestaña Pull requests si se integró con rebase o squash, o directamente.
 - Por verificar: la pestaña Pull requests de GitHub muestra si cada PR pasó el CI antes de integrarse y si hubo revisiones.
 - Los PR #26 y #29 contienen commits de otras cuentas y esos commits no están en `main`. Por verificar: su estado (abiertos, cerrados o integrados con otra estrategia) en la pestaña Pull requests.
 
@@ -25,7 +26,7 @@ Definida en `.github/workflows/ci.yml` (workflow `CI`, un solo trabajo `test` en
 
 - Se ejecuta en cada pull request y en cada push a `main`.
 - Pasos: `actions/checkout@v4`, `actions/setup-python@v5` con Python 3.14, `pip install -r requirements.txt` y `pytest`.
-- Las pruebas no tocan ninguna base de datos ni servicio externo reales: `tests/conftest.py` vacía las variables de conexión y los servicios externos se sustituyen por versiones simuladas (README). Son 430 pruebas (`pytest`, 2026-11-30).
+- Las pruebas no tocan ninguna base de datos ni servicio externo reales: `tests/conftest.py` vacía las variables de conexión y los servicios externos se sustituyen por versiones simuladas (README). Son 465 pruebas (`pytest`, 2026-11-30).
 
 Por verificar: historial de ejecuciones en la pestaña Actions (resultado de cada ejecución).
 

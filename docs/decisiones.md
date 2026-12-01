@@ -19,7 +19,7 @@ Cada decisión indica qué se decidió, por qué y su estado. Los motivos que ci
 
 - **Qué se decidió:** la lógica define clases abstractas (repositorios, enviador de correo) y los datos y servicios externos las implementan; `back/api/dependencias.py` elige las implementaciones. Las fronteras se comprueban con `tests/test_arquitectura.py`.
 - **Por qué:** según el README, así cambiar de base de datos o de proveedor de correo no toca la lógica.
-- **Estado:** vigente. Excepción: `ProveedorGitHub` no tiene contrato en la lógica (ver [arquitectura.md](arquitectura.md)).
+- **Estado:** vigente. La excepción que tenía `ProveedorGitHub` (sin contrato en la lógica) se resolvió en D-17.
 
 ## D-03 Repositorio en memoria como primera persistencia
 
@@ -85,13 +85,13 @@ Cada decisión indica qué se decidió, por qué y su estado. Los motivos que ci
 
 - **Qué se decidió:** proveedor GitHub con flujo de código de autorización y un `state` aleatorio en cookie de un solo uso (`back/api/oauth.py`, PR #18). Si el correo ya tiene una cuenta pendiente, la activa y anula su contraseña local; si está eliminada, rechaza el acceso; las cuentas nuevas son siempre de rol usuario (`ServicioUsuarios.acceso_externo`).
 - **Por qué:** el README explica que se necesitan dos aplicaciones OAuth (local y producción) porque GitHub admite una sola URL de retorno por aplicación, y que en local hay que usar `127.0.0.1` y no `localhost` para que la cookie funcione. El comentario de `acceso_externo` explica que anular la contraseña evita que quien se registró antes con un correo ajeno conserve el acceso. Se eligió GitHub porque cualquier persona con cuenta puede entrar; Google en modo pruebas obligaba a añadir los correos a mano.
-- **Estado:** vigente.
+- **Estado:** vigente. Ampliada con Google en D-17.
 
 ## D-14 Ampliar con grupos, gastos y saldos después del Hito 4
 
 - **Qué se decidió:** añadir grupos de gasto compartido, saldos, partes por persona, línea de actividad, recordatorios e invitaciones (PR #21 y PR #22). Los importes se guardan en céntimos enteros.
 - **Por qué:** el README dice que los céntimos enteros evitan errores de redondeo. Con el Hito 4 cerrado, se quiso que la aplicación hiciera lo que promete (repartir gastos), como ampliación en ramas aparte.
-- **Estado:** vigente. No forma parte de los requisitos del Sprint 1; entró en `main` después de la etiqueta `hito-4`.
+- **Estado:** vigente. No forma parte de los requisitos del Sprint 1; entró en `main` después de la etiqueta `hito-4` y es el comienzo del Sprint 2 (ver [sprint-2.md](sprint-2.md)).
 
 ## D-15 Formato único de error y registro sin datos sensibles
 
@@ -104,3 +104,33 @@ Cada decisión indica qué se decidió, por qué y su estado. Los motivos que ci
 - **Qué se decidió:** `Dockerfile` en la raíz y Google Cloud Run como destino, con Cloud Build desplegando los cambios de `main` (PR #3).
 - **Por qué:** el README dice que es un contenedor con capa gratuita y URL pública, y que el despliegue continuo es automático cada vez que cambia `main`. Además, cumple lo que pide la especificación (nube con capa gratuita y URL pública) y despliega directamente el `Dockerfile`.
 - **Estado:** vigente. Por verificar: el activador de Cloud Build no está en el repositorio.
+
+## D-17 Contrato para los proveedores de OAuth y acceso con Google
+
+- **Qué se decidió:** la lógica define el contrato `ProveedorOAuth` (`back/logica/oauth.py`); `ProveedorOAuth2` (`back/externos/oauth2.py`) reúne lo común y GitHub y Google solo declaran sus direcciones, sus permisos (Google pide `openid email`) y cómo se lee el correo verificado. Un único flujo (`back/api/oauth.py`, `/auth/{proveedor}/…`) sirve a todos; `back/api/dependencias.py` los registra en `PROVEEDORES_OAUTH`. El `state` va en una cookie propia de cada proveedor y un mismo correo verificado es la misma cuenta con cualquier proveedor. Commit `9b45608`.
+- **Por qué:** el docstring de `ProveedorOAuth` dice que es el patrón Strategy: el flujo de la API es siempre el mismo y cada proveedor solo aporta lo que cambia. Era una excepción conocida de [arquitectura.md](arquitectura.md) y un candidato del Sprint 2 en el bundle del Sprint 1. Con el contrato, añadir Google no toca la lógica, lo que demuestra que el diseño admite proveedores nuevos; además, para el usuario Google es una de las formas de acceso más habituales. La limitación que recoge D-13 sigue en pie: mientras la pantalla de consentimiento de Google esté en modo de prueba, solo pueden entrar los usuarios de prueba añadidos a mano; por eso GitHub se mantiene.
+- **Estado:** vigente. Por verificar: que Google funcione en producción (cliente OAuth, variables en Cloud Run y modo de la pantalla de consentimiento).
+
+## D-18 Rediseño de la interfaz
+
+- **Qué se decidió:** rediseñar la interfaz sobre la base oscura de PR #21: tema oscuro, fuentes tipográficas incluidas en el repositorio (`front/gui/fuentes/`, con sus licencias) en lugar de cargarlas de una dirección externa, animaciones con CSS y respeto de `prefers-reduced-motion`. PR #33 (commit `bf9caf4`).
+- **Por qué:** con el Hito 4 cerrado la aplicación ya hacía lo que prometía, pero tenía aspecto de prototipo; una aplicación que se usa entre amigos y desde el móvil tiene que dar ganas de abrirse, y el objetivo del Sprint 2 era darle vida. Las fuentes van en el repositorio para que la interfaz no dependa de terceros ni haga peticiones externas.
+- **Estado:** vigente. Sin pruebas automáticas del aspecto (solo que se sirven los archivos, `tests/test_front.py`).
+
+## D-19 Reparto por partes con el método del mayor resto
+
+- **Qué se decidió:** cada persona recibe la parte entera que le toca según sus partes (de 1 a 10) y los céntimos sobrantes se dan de uno en uno a quienes tienen mayor resto; los empates rotan con el id del gasto (`repartir`, `back/logica/saldos.py`, PR #22).
+- **Por qué:** el docstring dice que así no se pierde ni se inventa ningún céntimo y que los empates rotan para que no sea siempre la misma persona la que se lleve el céntimo. Una prueba de propiedades comprueba que la suma es siempre exacta (`test_propiedad_con_pesos_la_suma_siempre_es_exacta`).
+- **Estado:** vigente. Limitación en el README: el reparto es siempre por partes enteras.
+
+## D-20 Invitaciones y recordatorios con límites
+
+- **Qué se decidió:** la invitación a quien no tiene cuenta caduca a los 14 días y se ata al email; hay un máximo de 10 invitaciones pendientes por grupo, 30 miembros por grupo y un recordatorio al día por persona, y solo lo envía quien cobra (`back/logica/grupos.py`, PR #22). Si el correo no se envía, no se crea la invitación ni se anota el recordatorio.
+- **Por qué:** los comentarios del código dicen que el máximo de invitaciones evita usar la aplicación para enviar correo masivo, que quien entra con una cuenta activa de ese email demuestra que es suyo y que la propia actividad del grupo sirve de registro de los recordatorios.
+- **Estado:** vigente. Limitación en el README: no hay un límite global por usuario y los envíos salen de la cuenta gratuita de Brevo (300 al día).
+
+## D-21 Mismo error si el grupo no existe o no eres miembro
+
+- **Qué se decidió:** el servidor responde igual (404 con el mismo mensaje) cuando el grupo no existe y cuando existe pero no eres miembro (`ServicioGrupos._grupo_de_miembro`, PR #21).
+- **Por qué:** el comentario del código dice que así no se revela qué grupos hay. Prueba: `test_un_no_miembro_recibe_404_en_todo` en `tests/test_api_grupos.py`.
+- **Estado:** vigente.

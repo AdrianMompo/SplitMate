@@ -2,6 +2,9 @@
 
 Del más reciente al más antiguo. Formato: fecha · evento · enlace. Las fechas salen de `git log` (fecha del commit de integración). Repositorio: https://github.com/B1lly05/SplitMate
 
+- 2026-11-30 · OAuth con contrato de proveedor y acceso con Google (commit sin merge de PR; Por verificar en Pull requests) · [9b45608](https://github.com/B1lly05/SplitMate/commit/9b45608)
+- 2026-11-30 · Rediseño de la interfaz · [PR #33](https://github.com/B1lly05/SplitMate/pull/33)
+- 2026-11-30 · Bundle OKF del Sprint 1 · [PR #32](https://github.com/B1lly05/SplitMate/pull/32)
 - 2026-11-30 · Se arreglan las pruebas que dependían de la fecha actual y se deja de seguir el último archivo `.pyc` · [PR #31](https://github.com/B1lly05/SplitMate/pull/31)
 - 2026-11-17 · Partes por persona, línea de actividad, recordatorios e invitaciones por correo · [PR #22](https://github.com/B1lly05/SplitMate/pull/22)
 - 2026-11-16 · Grupos, gastos y saldos con interfaz oscura · [PR #21](https://github.com/B1lly05/SplitMate/pull/21)
