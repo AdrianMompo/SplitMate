@@ -7,7 +7,7 @@ Convención: `Por verificar: …` marca algo que no se ha podido comprobar desde
 | Archivo | Contenido |
 |---|---|
 | [arquitectura.md](arquitectura.md) | Capas del backend y del frontend, fronteras entre capas y tabla de endpoints. |
-| [requisitos.md](requisitos.md) | Estado de cada requisito de la especificación del Sprint 1 con su evidencia. |
+| [requisitos.md](requisitos.md) | Estado de cada requisito del Sprint 1 y del Sprint 2 (RF-11 a RF-20), con cómo probarlo y su evidencia. |
 | [decisiones.md](decisiones.md) | Decisiones de diseño (D-01, D-02…) con su motivo y su estado. |
 | [procesos.md](procesos.md) | Flujo de trabajo, integración continua y despliegue continuo. |
 | [sprint-1.md](sprint-1.md) | Un apartado por hito y la retrospectiva. |
