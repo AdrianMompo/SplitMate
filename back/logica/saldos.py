@@ -15,11 +15,12 @@ def repartir(importe: int, participantes: list[int], semilla: int = 0,
     if not participantes:
         raise ValueError("El reparto necesita al menos un participante")
 
-    if len(set(participantes)) != len(participantes):
+    unicos = set(participantes)
+    if len(unicos) != len(participantes):
         raise ValueError("No puede haber participantes repetidos")
 
     pesos = pesos or {}
-    ids = sorted(participantes)
+    ids = sorted(unicos)
     parte = {uid: pesos.get(uid, 1) for uid in ids}
     total = sum(parte.values())
     reparto = {uid: importe * parte[uid] // total for uid in ids}
