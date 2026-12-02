@@ -112,6 +112,7 @@ def test_repartir_rechaza_lista_de_participantes_vacia():
         repartir(100, [])
 
 
-def test_repartir_rechaza_participantes_duplicados():
+@pytest.mark.parametrize("participantes", [[1, 1], [1, 1, 2], [1, 2, 1]])
+def test_repartir_rechaza_participantes_duplicados(participantes):
     with pytest.raises(ValueError, match="participantes repetidos"):
-        repartir(100, [1, 1, 2])
+        repartir(100, participantes)
