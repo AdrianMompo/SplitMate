@@ -1,11 +1,13 @@
 # SplitMate
 
-Aplicación web tipo SaaS para repartir gastos compartidos entre amigos. Este Sprint 1 entrega la base: gestión de usuarios con registro, confirmación por correo, inicio de sesión local, con GitHub y con Google, roles y administración, organizada en capas.
+Aplicación web tipo SaaS para repartir gastos compartidos entre amigos. El Sprint 1 construyó la base (gestión de usuarios con registro, confirmación por correo, inicio de sesión local y con GitHub, roles y administración, organizada en capas). El Sprint 2 le da vida: grupos, gastos con partes por persona, saldos y propuesta de pagos, pagos entre miembros, actividad, recordatorios e invitaciones por correo, e inicio de sesión con Google.
 
 Proyecto individual de *Procesos de Ingeniería del Software* (curso 2026-2027).
 
 - **URL pública:** https://splitmate-731709189293.europe-west1.run.app (Google Cloud Run). La primera carga tras un rato de inactividad puede tardar unos segundos (arranque en frío de la capa gratuita).
 - **Repositorio:** https://github.com/B1lly05/SplitMate
+- **Requisitos de cada sprint, cómo probarlos y su evidencia:** [docs/requisitos.md](docs/requisitos.md) (Sprint 1 y Sprint 2: RF-11 a RF-20)
+- **Documentación del proyecto (bundle OKF):** [docs/index.md](docs/index.md): arquitectura, decisiones, proceso, resumen de cada sprint y cronología
 
 ## Tecnologías
 
@@ -41,6 +43,26 @@ tests/             pruebas automáticas
 El backend sirve el frontend desde el mismo origen. El cliente no accede a la base de datos ni ejecuta lógica de negocio: solo se comunica con la API.
 
 Recorrido de una petición: `GUI → controlador → com → API → lógica → datos → MongoDB`. La lógica define interfaces (repositorios, enviador de correo) y las capas de datos y servicios externos las implementan, de modo que cambiar de base de datos o de proveedor de correo no toca la lógica. `back/api/dependencias.py` es el único sitio que decide qué implementación se usa. `tests/test_arquitectura.py` comprueba las fronteras entre capas automáticamente.
+
+## Requisitos del Sprint 2
+
+Cada requisito, con los pasos para probarlo en la URL pública y su evidencia, está en [docs/requisitos.md](docs/requisitos.md#sprint-2--reparto-de-gastos). Para probarlos hacen falta dos cuentas.
+
+| ID | Requisito |
+|---|---|
+| RF-11 | Grupos de gasto compartido: crear, listar y ver; solo los miembros acceden |
+| RF-12 | Añadir miembros por email |
+| RF-13 | Registrar y borrar gastos |
+| RF-14 | Saldos de cada miembro y propuesta de pagos mínima |
+| RF-15 | Registrar pagos entre miembros |
+| RF-16 | Partes por persona en cada gasto |
+| RF-17 | Línea de actividad del grupo |
+| RF-18 | Recordatorio por correo a quien debe dinero |
+| RF-19 | Invitar por correo a quien no tiene cuenta |
+| RF-20 | Inicio de sesión con Google, sobre un contrato común de proveedores OAuth |
+| RNF-09 | Las reglas del reparto están en la capa de lógica |
+| RNF-10 | Importes exactos en céntimos enteros |
+| MJ-01 | Interfaz rediseñada |
 
 ## Funcionalidad
 
