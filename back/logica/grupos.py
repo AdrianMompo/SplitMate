@@ -233,7 +233,7 @@ class ServicioGrupos:
         if importe > maximo:
             euros = f"{maximo / 100:.2f}".replace(".", ",")
             raise DatosInvalidos(f"Ese pago es mayor que la deuda: como mucho {euros} €")
-        pago =self.grupos.crear_liquidacion(grupo.id, de_id, a_id, importe,
+        pago = self.grupos.crear_liquidacion(grupo.id, de_id, a_id, importe,
                                              self.reloj().isoformat())
         self._anotar(grupo.id, usuario.id, "pago_registrado", de_id=de_id, a_id=a_id,
                      importe=importe)
