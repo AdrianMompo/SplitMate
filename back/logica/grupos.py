@@ -106,6 +106,7 @@ class ServicioGrupos:
         """Las invitaciones se atan al email: quien entra con una cuenta activa de ese
         email (confirmado por correo, o verificado por GitHub) demuestra que es suyo."""
         ahora = self.reloj()
+        en_grupos = len(self.grupos.listar_grupos_de(usuario.id))
         for inv in self.grupos.listar_invitaciones_para(usuario.email):
             if datetime.fromisoformat(inv.expira_en) <= ahora:
                 self.grupos.eliminar_invitacion(inv.id)
@@ -113,7 +114,13 @@ class ServicioGrupos:
             grupo = self.grupos.obtener_grupo(inv.grupo_id)
             if (grupo is not None and usuario.id not in grupo.miembros
                     and len(grupo.miembros) < MAX_MIEMBROS):
+                if en_grupos >= MAX_GRUPOS_POR_USUARIO:
+                    # No se consume: podrá aceptarla si sale de algún grupo antes de caducar
+                    log.warning("Invitación pendiente para usuario id=%s: ya está en el máximo de grupos",
+                                usuario.id)
+                    continue
                 self.grupos.anadir_miembro(grupo.id, usuario.id)
+                en_grupos += 1
                 self._anotar(grupo.id, usuario.id, "invitacion_aceptada",
                              invitado_por=inv.invitado_por)
                 log.info("Invitación aceptada: usuario id=%s en el grupo id=%s", usuario.id, grupo.id)
@@ -135,6 +142,9 @@ class ServicioGrupos:
                 raise YaEsMiembro("Esa persona ya está en el grupo")
             if len(grupo.miembros) >= MAX_MIEMBROS:
                 raise DatosInvalidos(f"Un grupo no puede tener más de {MAX_MIEMBROS} miembros")
+            if len(self.grupos.listar_grupos_de(existente.id)) >= MAX_GRUPOS_POR_USUARIO:
+                raise DatosInvalidos(
+                    f"Esa persona ya está en el máximo de {MAX_GRUPOS_POR_USUARIO} grupos")
             self.grupos.anadir_miembro(grupo.id, existente.id)
             self._anotar(grupo.id, usuario.id, "miembro_anadido", miembro_id=existente.id)
             log.info("Miembro id=%s añadido al grupo id=%s", existente.id, grupo.id)
