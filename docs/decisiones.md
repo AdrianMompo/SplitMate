@@ -134,3 +134,9 @@ Cada decisión indica qué se decidió, por qué y su estado. Los motivos que ci
 - **Qué se decidió:** el servidor responde igual (404 con el mismo mensaje) cuando el grupo no existe y cuando existe pero no eres miembro (`ServicioGrupos._grupo_de_miembro`, PR #21).
 - **Por qué:** el comentario del código dice que así no se revela qué grupos hay. Prueba: `test_un_no_miembro_recibe_404_en_todo` en `tests/test_api_grupos.py`.
 - **Estado:** vigente.
+
+## D-23 Confirmar el borrado de gastos con pagos posteriores
+
+- **Qué se decidió:** conservar las liquidaciones. Si después del gasto hay pagos entre personas implicadas en él, el servidor rechaza inicialmente el borrado con HTTP 409. La interfaz muestra cómo quedarán los saldos y permite confirmar expresamente o cancelar.
+- **Por qué:** un pago representa dinero que se movió y puede saldar varios gastos. Al borrar un gasto erróneo puede aparecer una devolución legítima, pero debe advertirse antes. Es la decisión de B1lly05 en el [issue #42](https://github.com/B1lly05/SplitMate/issues/42#issuecomment-7463686666), a partir del caso comunicado por laura080504.
+- **Estado:** acordada por el mantenedor; implementación propuesta en esta contribución. La propuesta incluye al pagador y a los participantes, vincula la confirmación al estado económico mostrado y conserva las comprobaciones de permisos. Las pruebas cubren también una confirmación obsoleta y pagos concurrentes.
