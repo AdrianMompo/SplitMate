@@ -53,7 +53,7 @@ Cada requisito, con los pasos para probarlo en la URL pública y su evidencia, e
 | RF-11 | Grupos de gasto compartido: crear, listar y ver; solo los miembros acceden |
 | RF-12 | Añadir miembros por email |
 | RF-13 | Registrar y borrar gastos |
-| RF-14 | Saldos de cada miembro y propuesta de pagos mínima |
+| RF-14 | Saldos de cada miembro y propuesta de pagos |
 | RF-15 | Registrar pagos entre miembros |
 | RF-16 | Partes por persona en cada gasto |
 | RF-17 | Línea de actividad del grupo |
