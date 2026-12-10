@@ -9,7 +9,9 @@ from back.datos.memoria import RepositorioMemoria
 from back.datos.mongo import RepositorioGruposMongo, RepositorioUsuariosMongo
 from back.externos.correo_simulado import EnviadorSimulado
 from back.logica.errores import CorreoNoEnviado, DatosInvalidos, GrupoNoEncontrado
-from back.logica.grupos import LIMITE_ACTIVIDAD, MAX_INVITACIONES_PENDIENTES, ServicioGrupos
+from back.logica.grupos import (
+    LIMITE_ACTIVIDAD, MAX_GRUPOS_POR_USUARIO, MAX_INVITACIONES_PENDIENTES, ServicioGrupos,
+)
 from back.logica.modelos import Estado
 from back.logica.servicio import ServicioUsuarios
 
@@ -250,3 +252,31 @@ def test_una_cuenta_sin_activar_recibe_invitacion_y_entra_al_activarse(pila):
     pendiente.estado = Estado.ACTIVO  # confirma su correo
     servicio.usuarios.repositorio.actualizar(pendiente)
     assert [g.id for g in servicio.listar_grupos(pendiente)] == [grupo.id]
+
+
+def test_no_se_puede_superar_el_maximo_de_grupos_al_ser_anadido(pila):
+    servicio, gente, grupo, *_ = pila
+    for i in range(MAX_GRUPOS_POR_USUARIO):
+        servicio.crear_grupo(gente["beto"], f"Grupo {i}")
+
+    with pytest.raises(DatosInvalidos):
+        servicio.anadir_miembro(gente["ana"], grupo.id, "beto@ejemplo.com")
+
+    assert gente["beto"].id not in servicio.detalle(gente["ana"], grupo.id).grupo.miembros
+
+
+def test_una_invitacion_no_mete_a_alguien_que_ya_esta_en_el_maximo(pila):
+    servicio, gente, grupo, _, reloj = pila
+    servicio.anadir_miembro(gente["ana"], grupo.id, "nuevo@ejemplo.com")
+    nuevo = servicio.usuarios.registrar("nuevo@ejemplo.com", "clave-segura-1")
+    for i in range(MAX_GRUPOS_POR_USUARIO):
+        servicio.crear_grupo(nuevo, f"Suyo {i}")
+
+    grupos = servicio.listar_grupos(nuevo)
+
+    assert len(grupos) == MAX_GRUPOS_POR_USUARIO
+    assert grupo.id not in [g.id for g in grupos]
+    # La invitación no se consume: podrá aceptarla si sale de algún grupo antes de caducar
+    assert [i.email for i in servicio.detalle(gente["ana"], grupo.id).invitaciones] == [
+        "nuevo@ejemplo.com"]
+
