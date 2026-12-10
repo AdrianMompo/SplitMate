@@ -3,7 +3,7 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [main, fix/confirmar-borrado-gasto]
+    branches: [main]
 
 jobs:
   test:
