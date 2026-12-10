@@ -2,6 +2,12 @@
 
 Del más reciente al más antiguo. Formato: fecha · evento · enlace. Las fechas salen de `git log` (fecha del commit de integración). Repositorio: https://github.com/B1lly05/SplitMate
 
+- 2026-12-10 · Máximo de 50 grupos por persona también al añadirla a un grupo o al aceptar una invitación (aportación de DanielPozM) · [PR #44](https://github.com/B1lly05/SplitMate/pull/44)
+- 2026-12-09 · Los gastos nuevos ya no incluyen cuentas eliminadas (aportación de chemaa14) · [PR #41](https://github.com/B1lly05/SplitMate/pull/41)
+- 2026-12-07 · Validación de participantes vacíos o repetidos en el reparto (aportación de Alexuss28) · [PR #26](https://github.com/B1lly05/SplitMate/pull/26)
+- 2026-12-07 · Un pago no puede superar la deuda (aportación de JoseJavierML) · [PR #29](https://github.com/B1lly05/SplitMate/pull/29)
+- 2026-12-02 · Lista de requisitos del Sprint 2 con cómo probar cada uno · [PR #36](https://github.com/B1lly05/SplitMate/pull/36)
+- 2026-12-01 · Bundle OKF actualizado al Sprint 2 · [PR #34](https://github.com/B1lly05/SplitMate/pull/34)
 - 2026-11-30 · OAuth con contrato de proveedor y acceso con Google (commit sin merge de PR; Por verificar en Pull requests) · [9b45608](https://github.com/B1lly05/SplitMate/commit/9b45608)
 - 2026-11-30 · Rediseño de la interfaz · [PR #33](https://github.com/B1lly05/SplitMate/pull/33)
 - 2026-11-30 · Bundle OKF del Sprint 1 · [PR #32](https://github.com/B1lly05/SplitMate/pull/32)

@@ -2,7 +2,7 @@
 type: Decisiones
 title: Decisiones de diseño
 description: Decisiones técnicas y de proceso detectadas en el repositorio, con su motivo y su estado.
-timestamp: 2026-11-30
+timestamp: 2026-12-10
 ---
 
 # Decisiones
@@ -134,3 +134,33 @@ Cada decisión indica qué se decidió, por qué y su estado. Los motivos que ci
 - **Qué se decidió:** el servidor responde igual (404 con el mismo mensaje) cuando el grupo no existe y cuando existe pero no eres miembro (`ServicioGrupos._grupo_de_miembro`, PR #21).
 - **Por qué:** el comentario del código dice que así no se revela qué grupos hay. Prueba: `test_un_no_miembro_recibe_404_en_todo` en `tests/test_api_grupos.py`.
 - **Estado:** vigente.
+
+## D-22 Pagos sugeridos: mínimo exacto en grupos pequeños
+
+- **Qué se decidió:** corregir RF-14, que prometía «el menor número de pagos», porque `simplificar` (`back/logica/saldos.py`) reparte de forma voraz y solo asegura que no hay más pagos que personas con saldo menos uno. Se buscará el mínimo exacto cuando haya como mucho 12 personas con saldo distinto de cero y se mantendrá el método actual para el resto ([issue #40](https://github.com/B1lly05/SplitMate/issues/40)).
+- **Por qué:** con el caso de la issue salen cuatro pagos cuando bastan tres. El mínimo exacto exige buscar subgrupos cuyos saldos sumen cero, y esa búsqueda crece de forma exponencial con el número de personas; con 12 tarda milisegundos y un grupo puede tener hasta 30 miembros (`MAX_MIEMBROS`).
+- **Estado:** aceptada, pendiente de implementar.
+
+## D-23 Borrar un gasto con pagos posteriores exige confirmación
+
+- **Qué se decidió:** al borrar un gasto no se borran los pagos. Si después del gasto hay pagos entre personas que participan en él, el borrado se rechaza con un 409 salvo confirmación explícita, y la interfaz muestra cómo quedarán los saldos ([issue #42](https://github.com/B1lly05/SplitMate/issues/42)).
+- **Por qué:** un pago no está ligado a un gasto concreto y registra dinero que se movió de verdad; si el gasto era un error, que haya que devolver ese dinero es correcto. Lo que está mal es que el cambio pase sin aviso y que lo pueda provocar quien creó el grupo, que puede borrar gastos de otros.
+- **Estado:** aceptada. Implementación propuesta en el [PR #45](https://github.com/B1lly05/SplitMate/pull/45), pendiente de cambios.
+
+## D-24 Salir de un grupo solo con el saldo a cero
+
+- **Qué se decidió:** habrá una opción «Salir del grupo» que solo funciona con el saldo a 0. Quien creó el grupo no puede salir mientras queden otros miembros, y la salida se anota en la actividad ([issue #39](https://github.com/B1lly05/SplitMate/issues/39)).
+- **Por qué:** hoy cualquier miembro puede añadir a alguien con cuenta activa sin que acepte, y no hay forma de salir. Salir con deudas dejaría saldos sin nadie que los saldara, que es el problema que tenían las cuentas eliminadas ([issue #35](https://github.com/B1lly05/SplitMate/issues/35)).
+- **Estado:** aceptada, en el backlog.
+
+## D-25 Cualquier miembro invita, pero quien ya tiene cuenta también acepta
+
+- **Qué se decidió:** no se limita a quien creó el grupo la posibilidad de añadir o invitar. En su lugar, a quien ya tiene cuenta también se le enviará una invitación que tendrá que aceptar, como ya pasa con quien no tiene cuenta ([Discussion #43](https://github.com/B1lly05/SplitMate/discussions/43)).
+- **Por qué:** en un piso o en un viaje cualquiera del grupo puede conocer a quien falta, así que limitarlo al creador frena el uso normal. El problema real es entrar en un grupo sin consentimiento; la invitación y la salida de D-24 lo cubren.
+- **Estado:** aceptada, en el backlog.
+
+## D-26 Borrar un pago registrado por error
+
+- **Qué se decidió:** se podrá borrar un pago. Solo pueden hacerlo las mismas personas que pueden registrarlo, quien paga o quien cobra, y el borrado queda en la actividad del grupo ([issue #23](https://github.com/B1lly05/SplitMate/issues/23)).
+- **Por qué:** desde el [PR #29](https://github.com/B1lly05/SplitMate/pull/29) no se puede registrar un pago mayor que la deuda, pero sí equivocarse de persona o de importe dentro del límite. Registrar el pago contrario deja en el historial dos movimientos que no ocurrieron, y limitar quién lo borra evita que un tercero haga desaparecer un pago real.
+- **Estado:** aceptada, en el backlog.
